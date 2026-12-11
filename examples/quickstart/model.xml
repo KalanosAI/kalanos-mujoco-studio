@@ -1,0 +1,19 @@
+<mujoco model="Kalanos quickstart">
+  <compiler angle="radian"/>
+  <visual><global azimuth="120" elevation="-22"/></visual>
+  <worldbody>
+    <light pos="0 -2 4" dir="0 0 -1"/>
+    <geom type="plane" size="2 2 .1" rgba=".85 .9 .89 1"/>
+    <camera name="overview" pos="1.5 -2.5 1.8" xyaxes="0.857 0.514 0 -0.211 0.352 0.912"/>
+    <body name="arm" pos="0 0 .38">
+      <joint name="shoulder" type="hinge" axis="0 1 0"/>
+      <geom type="capsule" fromto="0 0 0 0 0 .45" size=".055" rgba=".1 .39 .31 1"/>
+      <body pos="0 0 .45">
+        <joint name="elbow" type="hinge" axis="0 1 0"/>
+        <geom type="capsule" fromto="0 0 0 0 0 .32" size=".044" rgba=".15 .55 .42 1"/>
+        <geom type="sphere" pos="0 0 .32" size=".055" rgba=".96 .63 .20 1"/>
+      </body>
+    </body>
+    <geom type="cylinder" pos="0 0 .17" size=".13 .17" rgba=".22 .25 .25 1"/>
+  </worldbody>
+</mujoco>

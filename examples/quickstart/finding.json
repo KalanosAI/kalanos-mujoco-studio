@@ -1,0 +1,13 @@
+{
+  "schema": "kalanos.studio.replay.v1",
+  "model_sha256": "be35d0e357e69bca57cca9e6b924f151c69025c62b4fd154fc43e5347c68a865",
+  "states_sha256": "20fd63efc6484c2b21b8a78060be648362b68f55ef377de8856409b74bdca116",
+  "episode": "synthetic_arm",
+  "channel": "action_0",
+  "step": 17,
+  "hz": 20,
+  "camera": "overview",
+  "finding": "Example missing action",
+  "context": "Synthetic example; no grader result",
+  "row_provenance": "Predefined locator for the standalone replay demo."
+}

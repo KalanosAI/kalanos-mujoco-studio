@@ -10,3 +10,7 @@ low_dim_v15.hdf5
 lift-3-nan.hdf5
 audit.json
 replay/
+.pytest_cache/
+build/
+dist/
+*.egg-info/

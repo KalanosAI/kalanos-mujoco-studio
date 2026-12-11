@@ -2,32 +2,56 @@
 
 **Jump from a robotics dataset audit finding to the exact recorded pose.**
 
-If an audit flags a demonstration, you shouldn't have to scrub the entire recording to find the relevant moment. This community plugin adds a **Recording Audit** panel to the [MuJoCo Studio Web Viewer](https://mujoco.readthedocs.io/en/4.1.0/studio/web_viewers.html). Click **Jump to finding** to restore the saved simulator state at that step. **Back to start** makes it easy to compare.
+[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-245c46)](CHANGELOG.md)
+[![Studio Web 4.1.0](https://img.shields.io/badge/MuJoCo%20Studio-Web%204.1.0-387481)](#compatibility-and-limits)
+[![Tests](https://github.com/KalanosAI/kalanos-mujoco-studio/actions/workflows/test.yml/badge.svg)](https://github.com/KalanosAI/kalanos-mujoco-studio/actions/workflows/test.yml)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-634cb1)](LICENSE)
 
-`Kalanos audit → verified recording row → saved pose in Studio`
+If an audit flags a demonstration, **Jump to finding** takes you from the report to the saved simulator state at that step. Replay is local and read-only: no action execution, physics stepping, data upload, or changes to MuJoCo or robomimic.
 
-The replay runs locally. It does not execute recorded actions, step physics, change the source dataset, or require changes to MuJoCo or robomimic.
+[**Quickstart**](#quickstart-no-dataset-download) · [**Reproduce the Lift audit**](#run-the-lift-example) · [**Compatibility**](#compatibility-and-limits)
+
+## See it in Studio
+
+<p align="center">
+  <a href="docs/media/jump-to-finding.mp4">
+    <img src="docs/media/jump-to-finding.gif" alt="In MuJoCo Studio, click Jump to finding to move the saved robomimic Lift pose from step 0 to step 17." width="864" />
+  </a>
+</p>
+
+**[Watch the captioned MP4](docs/media/jump-to-finding.mp4)** · Six seconds, from actual Studio captures. The missing action was deliberately inserted in a test copy of the Lift recording.
+
+| Before: saved step 0 | After: saved step 17 |
+| --- | --- |
+| [![Studio at the start of the Lift recording](docs/media/studio-before.jpg)](docs/media/studio-before.jpg) | [![Studio at the finding after the click](docs/media/studio-after.jpg)](docs/media/studio-after.jpg) |
+
+## Quickstart: no dataset download
+
+Try the same viewer and jump with the included self-contained synthetic arm. It has a predefined finding, not a grader result. No HDF5 download or third-party model assets are needed.
+
+```bash
+git clone https://github.com/KalanosAI/kalanos-mujoco-studio.git
+cd kalanos-mujoco-studio
+python3.12 -m venv .studio
+.studio/bin/python -m pip install .
+.studio/bin/kalanos-studio examples/quickstart
+```
+
+Open [http://127.0.0.1:8768/](http://127.0.0.1:8768/). Click **Jump to finding** to move from step **0** to **17**, and **Back to start** to compare. Use `--port 8769` if the port is busy. Press **Ctrl+C** in the terminal to stop the viewer.
 
 ## Run the Lift example
 
 **Requirements:** Python 3.12, Git, curl, and a WebGL-capable browser. Tested with MuJoCo Studio 4.1.0's Web Viewer on Apple silicon macOS in Chrome.
 
-### 1. Clone and install
+### 1. Install the Lift tools
 
-The preparation, grading, and viewer environments stay separate so Studio can use its newer MuJoCo runtime.
+Run the quickstart setup first. Separate environments keep the older robosuite reconstruction stack and the grader independent from Studio.
 
 ```bash
-git clone https://github.com/KalanosAI/kalanos-mujoco-studio.git
-cd kalanos-mujoco-studio
-
 python3.12 -m venv .prep
-.prep/bin/python -m pip install 'mujoco==3.3.1' 'robosuite==1.5.1' h5py
-
+.prep/bin/python -m pip install -r requirements/lift-prep.txt
 python3.12 -m venv .grade
-.grade/bin/python -m pip install 'kalanos[hdf5]==0.11.0'
-
-python3.12 -m venv .studio
-.studio/bin/python -m pip install 'mujoco==4.1.0'
+.grade/bin/python -m pip install -r requirements/lift-grade.txt
 ```
 
 ### 2. Download, grade, and prepare the recording
@@ -47,26 +71,34 @@ curl --fail --location --output low_dim_v15.hdf5 \
 ### 3. Jump to the finding in Studio
 
 ```bash
-.studio/bin/python kalanos_studio_replay.py replay
+.studio/bin/kalanos-studio replay
 ```
 
 Open [http://127.0.0.1:8768/](http://127.0.0.1:8768/) and click **Jump to finding**. The panel moves from step **0** to **17** in `demo_1`, for channel `actions_0`. **0.85 s** is calculated from the declared 20 Hz control rate, not a measured capture timestamp.
 
 Use `--port 8769` if port 8768 is busy. Press **Ctrl+C** in the terminal to stop the local viewer.
 
-## Verify the result
+## Tests
 
 ```bash
-.studio/bin/python test_replay.py replay
+.studio/bin/python -m pip install '.[test]'
+.studio/bin/python -m pytest -q
 ```
 
-The check restores each of the 58 saved states and verifies an exact match, then tests that invalid target steps and an altered state archive are rejected.
+CI uses the tiny portable example and generated HDF5 fixtures. It checks exact state restoration and rejects mismatched source digests, ambiguous findings, unaligned rows, invalid targets, and modified assets. The full Lift example remains a separate end-to-end run.
 
 ## Compatibility and limits
+
+| Path | Version / coverage |
+| --- | --- |
+| Quickstart viewer | MuJoCo Studio Web 4.1.0, Python 3.12; visually tested on Apple silicon macOS in Chrome |
+| Automated checks | Linux GitHub runner; replay and validation without a browser |
+| Lift end-to-end | Kalanos 0.11.0 and robosuite 1.5.1; tested on Apple silicon macOS |
+
 
 - The example handles **one missing-action finding in a robomimic Lift HDF5 recording with saved simulator states**. Arbitrary reports or recordings without simulator states aren't supported yet.
 - Kalanos identifies the episode and channel. The preparation script matches the audit's source digest and finds the exact row by scanning the flagged action channel. That row is not supplied by the grader for this check.
 - The prepared model references assets from `.prep`. Keep that environment installed while replaying, and regenerate the bundle when moving to another machine. Open only trusted replay bundles and model assets.
-- The tested entry point is the local **Studio Web Viewer**, not the native Studio app or classic `mujoco.viewer`. No dataset files or third-party model assets are distributed here.
+- The tested entry point is the local **Studio Web Viewer**, not the native Studio app or classic `mujoco.viewer`. No public dataset files or third-party model assets are distributed here.
 
 Maintained by [Kalanos AI](https://kalanos.ai/) as an independent community plugin. [Kalanos Grader](https://github.com/KalanosAI/kalanos) · [Studio Python plugin API](https://mujoco.readthedocs.io/en/4.1.0/studio/python_plugins.html) · [Apache 2.0 license](LICENSE)
