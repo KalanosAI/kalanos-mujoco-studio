@@ -83,7 +83,7 @@ def main():
     m = {"schema": "kalanos.studio.replay.v1", "model_sha256": sha(model),
          "states_sha256": sha(archive), "source_sha256": recording_sha,
          "episode": demo, "channel": channel, "step": row_index, "hz": hz,
-         "finding": "Missing action value", "context": "Controlled test copy; advisory",
+         "camera": "agentview", "finding": "Missing action value", "context": "Controlled test copy; advisory",
          "row_provenance": "Derived from the audited actions column; zero-based saved state row."}
     (output / "finding.json").write_text(json.dumps(m, indent=2) + "\n")
     print(f"{demo} step {m['step']}, {len(states)} exact source rows, {hz:g} Hz nominal")

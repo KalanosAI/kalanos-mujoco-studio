@@ -45,9 +45,15 @@ Open [http://127.0.0.1:8768/](http://127.0.0.1:8768/). Click **Jump to finding**
 
 ### 1. Install the Lift tools
 
-Run the quickstart setup first. Separate environments keep the older robosuite reconstruction stack and the grader independent from Studio.
+Start from a clone of this repository. The Lift preparation and fixture scripts run from the clone; only the Studio viewer command is installed by pip. Use separate environments for robosuite, Kalanos, and Studio.
 
 ```bash
+git clone https://github.com/KalanosAI/kalanos-mujoco-studio.git
+cd kalanos-mujoco-studio
+
+python3.12 -m venv .studio
+.studio/bin/python -m pip install .
+
 python3.12 -m venv .prep
 .prep/bin/python -m pip install -r requirements/lift-prep.txt
 python3.12 -m venv .grade
@@ -80,25 +86,28 @@ Use `--port 8769` if port 8768 is busy. Press **Ctrl+C** in the terminal to stop
 
 ## Tests
 
+Run from the repository root after creating `.studio`. The `.[test]` extra is required; it installs pytest and h5py.
+
 ```bash
 .studio/bin/python -m pip install '.[test]'
 .studio/bin/python -m pytest -q
+KALANOS_STUDIO_BIN=.studio/bin/kalanos-studio bash scripts/smoke_studio.sh
 ```
 
-CI uses the tiny portable example and generated HDF5 fixtures. It checks exact state restoration and rejects mismatched source digests, ambiguous findings, unaligned rows, invalid targets, and modified assets. The full Lift example remains a separate end-to-end run.
+CI starts Studio with the portable example, requests the Web Viewer over loopback, and verifies Studio serves the loaded model. This is not a browser click test. Unit tests cover state restoration, mismatched source digests, ambiguous findings, unaligned rows, invalid targets, and modified assets. The full Lift example is tested separately.
 
 ## Compatibility and limits
 
 | Path | Version / coverage |
 | --- | --- |
 | Quickstart viewer | MuJoCo Studio Web 4.1.0, Python 3.12; visually tested on Apple silicon macOS in Chrome |
-| Automated checks | Linux GitHub runner; replay and validation without a browser |
+| Automated checks | Linux GitHub runner; headless Studio launch and validation |
 | Lift end-to-end | Kalanos 0.11.0 and robosuite 1.5.1; tested on Apple silicon macOS |
 
-
-- The example handles **one missing-action finding in a robomimic Lift HDF5 recording with saved simulator states**. Arbitrary reports or recordings without simulator states aren't supported yet.
+- The Lift recipe resolves **one missing-action finding** and requires a recording with saved simulator states. Arbitrary reports or recordings without simulator states aren't supported yet.
 - Kalanos identifies the episode and channel. The preparation script matches the audit's source digest and finds the exact row by scanning the flagged action channel. That row is not supplied by the grader for this check.
 - The prepared model references assets from `.prep`. Keep that environment installed while replaying, and regenerate the bundle when moving to another machine. Open only trusted replay bundles and model assets.
+- Interactive browser testing has been on macOS only. Linux is tested headlessly in CI; Windows is untested.
 - The tested entry point is the local **Studio Web Viewer**, not the native Studio app or classic `mujoco.viewer`. No public dataset files or third-party model assets are distributed here.
 
 Maintained by [Kalanos AI](https://kalanos.ai/) as an independent community plugin. [Kalanos Grader](https://github.com/KalanosAI/kalanos) · [Studio Python plugin API](https://mujoco.readthedocs.io/en/4.1.0/studio/python_plugins.html) · [Apache 2.0 license](LICENSE)

@@ -3,6 +3,7 @@ import argparse
 from dataclasses import dataclass
 import hashlib
 import json
+import logging
 from pathlib import Path
 import time
 
@@ -11,6 +12,7 @@ import numpy as np
 from mujoco.studio import launch_web, messages, plugin, viewer_protocol
 from mujoco.studio.dear_imgui import dear_imgui as imgui
 
+LOG = logging.getLogger(__name__)
 STATE = int(mujoco.mjtState.mjSTATE_FULLPHYSICS)
 
 
@@ -100,11 +102,15 @@ class FindingsPanel(plugin.ViewerPlugin):
 
     @messages.handler
     def frame_camera(self, event: messages.PostModelEvent):
-        camera_id = mujoco.mj_name2id(event.model, mujoco.mjtObj.mjOBJ_CAMERA,
-                                     self.meta.get("camera", "agentview"))
-        if camera_id >= 0:
-            self.viewer.camera.fixedcamid = camera_id
-            self.viewer.camera.type = int(mujoco.mjtCamera.mjCAMERA_FIXED)
+        camera_name = self.meta.get("camera")
+        if not camera_name:
+            return
+        camera_id = mujoco.mj_name2id(event.model, mujoco.mjtObj.mjOBJ_CAMERA, camera_name)
+        if camera_id < 0:
+            LOG.warning("Recorded camera %r is unavailable; using the Studio view", camera_name)
+            return
+        self.viewer.camera.fixedcamid = camera_id
+        self.viewer.camera.type = int(mujoco.mjtCamera.mjCAMERA_FIXED)
 
     @messages.handler
     def acknowledge(self, event: RenderedTarget):
