@@ -2,7 +2,7 @@
 
 **Jump from a robotics dataset audit finding to the exact recorded pose.**
 
-[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-245c46)](CHANGELOG.md)
+[![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-245c46)](CHANGELOG.md)
 [![Studio Web 4.1.0](https://img.shields.io/badge/MuJoCo%20Studio-Web%204.1.0-387481)](#compatibility-and-limits)
 [![Tests](https://github.com/KalanosAI/kalanos-mujoco-studio/actions/workflows/test.yml/badge.svg)](https://github.com/KalanosAI/kalanos-mujoco-studio/actions/workflows/test.yml)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-634cb1)](LICENSE)
@@ -27,6 +27,8 @@ If an audit flags a demonstration, **Jump to finding** takes you from the report
 
 ## Quickstart: no dataset download
 
+**Python 3.12 only.** Python 3.13 and later are not supported yet, and pip will reject them.
+
 Try the same viewer and jump with the included self-contained synthetic arm. It has a predefined finding, not a grader result. No HDF5 download or third-party model assets are needed.
 
 ```bash
@@ -41,7 +43,7 @@ Open [http://127.0.0.1:8768/](http://127.0.0.1:8768/). Click **Jump to finding**
 
 ## Run the Lift example
 
-**Requirements:** Python 3.12, Git, curl, and a WebGL-capable browser. Tested with MuJoCo Studio 4.1.0's Web Viewer on Apple silicon macOS in Chrome.
+**Requirements:** Python 3.12 only, Git, curl, and a WebGL-capable browser. Tested with MuJoCo Studio 4.1.0's Web Viewer on Apple silicon macOS in Chrome.
 
 ### 1. Install the Lift tools
 
